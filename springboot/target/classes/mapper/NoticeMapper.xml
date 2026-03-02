@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.NoticeMapper">
+
+    <select id="selectAll" resultType="com.example.entity.Notice">
+        select * from `notice`
+        <where>
+            <if test="id != null and id !=''">id like concat('%', #{id} ,'%') </if> <!--相当于%1%-->
+            <if test="title != null and title !=''"> and title like concat('%', #{title} ,'%') </if> <!--相当于%1%-->
+            <if test="person != null and person !=''"> and person like concat('%', #{person} ,'%') </if> <!--相当于%1%-->
+        </where>
+        order by id desc
+    </select>
+    <insert id="insert">
+        insert into `notice` (id,title,time,person,content)
+        values (#{id}, #{title}, #{time}, #{person}, #{content})
+    </insert>
+    <update id="updateById">
+        update `notice` set  title=#{title},content=#{content},time=#{time},person=#{person},number=#{number},numperson=#{numberperson}
+        where id=#{id}
+    </update>
+    <select id="count" >
+        SELECT COUNT(*) FROM notice
+    </select>
+    <select id="countAllMembers" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM member
+    </select>
+</mapper>

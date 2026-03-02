@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.SconfirmMapper">
+
+    <!-- 统计确认人数 -->
+    <select id="countByStudyId" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM sconfirm
+        WHERE study_id = #{studyId}
+    </select>
+
+    <!-- 获取已确认成员 -->
+    <select id="getSconfirmedMembers" resultType="java.util.HashMap">
+        SELECT
+            m.id AS userId,
+            m.name AS userName
+        FROM member m
+                 INNER JOIN sconfirm c ON m.id = c.user_id
+        WHERE c.study_id = #{studyId}
+    </select>
+
+    <!-- 获取未确认成员 -->
+    <select id="getUnsconfirmedMembers" resultType="java.util.HashMap">
+        SELECT
+            m.id AS userId,
+            m.name AS userName
+        FROM member m
+        WHERE m.id NOT IN (
+            SELECT user_id FROM sconfirm WHERE study_id = #{studyId}
+        )
+    </select>
+    <insert id="insertSconfirm">
+        INSERT INTO sconfirm (user_id, study_id, confirm_time)
+        VALUES (#{userId}, #{studyId}, NOW())
+    </insert>
+    <select id="checkSconfirmed" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM sconfirm
+        WHERE user_id = #{userId} AND study_id = #{studyId}
+    </select>
+
+
+
+
+
+
+
+</mapper>

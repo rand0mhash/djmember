@@ -1,0 +1,17 @@
+server:
+  port: 9999
+
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: root
+    password: 123456
+    url: jdbc:mysql://localhost:3306/zbms?serverTimezone=UTC&allowPublickKeyRetrieval=true&useSSL=false&useUnicode=true&characterEncoding=utf8
+mybatis:
+  #映射xml
+  mapper-locations: classpath:mapper/*.xml
+  configuration:
+  #配置日志
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    map-underscore-to-camel-case: true
+

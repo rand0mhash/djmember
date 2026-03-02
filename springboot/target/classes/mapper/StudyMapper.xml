@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.StudyMapper">
+    <insert id="insert">
+        insert into `study` (id, title, type, url, uploader_id, upload_time, question_text, correct_answer,
+                             correct_answerA, correct_answerB, correct_answerC, correct_answerD)
+        values (#{id}, #{title}, #{type}, #{url}, #{uploaderId}, #{uploadTime},#{questionText} ,
+                #{correctAnswer}, #{correctAnswerA}, #{correctAnswerB}, #{correctAnswerC}, #{correctAnswerD})
+    </insert>
+    <select id="selectAll" resultType="com.example.entity.Study">
+            select * from `study`
+                <where>
+                <if test="id != null and id !=''">id like concat('%', #{id} ,'%') </if> <!--相当于%1%-->
+                <if test="uploaderId != null and uploaderId !=''"> and uploader_id like concat('%', #{uploaderId} ,'%') </if>
+                <if test="title != null and title !=''"> and title like concat('%', #{title} ,'%') </if>
+                </where>
+                order by id desc
+        </select>
+    <update id="updateById">
+        update `study` set  title=#{title},type=#{type},url=#{url},uploader_id=#{uploaderId},upload_time=#{uploadTime},question_text=#{questionText},correct_answer=#{correctAnswer},correct_answerA=#{correctAnswerA},correct_answerD=#{correctAnswerD},correct_answerB=#{correctAnswerB},correct_answerC=#{correctAnswerC}
+        where id=#{id}
+    </update>
+
+</mapper>

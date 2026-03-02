@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.ConfirmMapper">
+
+    <!-- 统计确认人数 -->
+    <select id="countByNoticeId" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM confirm
+        WHERE notice_id = #{noticeId}
+    </select>
+
+    <!-- 获取已确认成员 -->
+    <select id="getConfirmedMembers" resultType="java.util.HashMap">
+        SELECT
+            m.id AS userId,
+            m.name AS userName
+        FROM member m
+                 INNER JOIN confirm c ON m.id = c.user_id
+        WHERE c.notice_id = #{noticeId}
+    </select>
+
+    <!-- 获取未确认成员 -->
+    <select id="getUnconfirmedMembers" resultType="java.util.HashMap">
+        SELECT
+            m.id AS userId,
+            m.name AS userName
+        FROM member m
+        WHERE m.id NOT IN (
+            SELECT user_id FROM confirm WHERE notice_id = #{noticeId}
+        )
+    </select>
+    <insert id="insertConfirm">
+        INSERT INTO confirm (user_id, notice_id, confirm_time)
+        VALUES (#{userId}, #{noticeId}, NOW())
+    </insert>
+    <select id="checkConfirmed" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM confirm
+        WHERE user_id = #{userId} AND notice_id = #{noticeId}
+    </select>
+
+
+
+
+
+
+</mapper>

@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.MemberMapper">
+
+    <select id="selectAll" resultType="com.example.entity.Member">
+        SELECT * FROM `member`
+        <where>
+            <!-- ID 模糊查询 -->
+            <if test="id != null and id != ''">
+                id like concat('%', #{id}, '%')
+            </if>
+
+            <!-- idStatus 处理：多值精确匹配或单值模糊查询 -->
+            <choose>
+                <!-- 如果有idStatusArray，说明是多值查询 -->
+                <when test="idStatusArray != null and idStatusArray.length > 0">
+                    AND id_status IN
+                    <foreach collection="idStatusArray" item="status" open="(" separator="," close=")">
+                        #{status}
+                    </foreach>
+                </when>
+                <!-- 否则是单值模糊查询 -->
+                <when test="idStatus != null and idStatus != ''">
+                    AND id_status like concat('%', #{idStatus}, '%')
+                </when>
+            </choose>
+
+            <!-- 其他条件 -->
+            <if test="name != null and name != ''">
+                AND name like concat('%', #{name}, '%')
+            </if>
+            <if test="ids != null and ids != ''">
+                AND find_in_set(id, #{ids}) > 0
+            </if>
+        </where>
+        order by id desc
+    </select>
+    <insert id="insert">
+        insert into `member` (id, password, name, sex, birth_date, join_date,work_date ,
+                              id_card, status, id_status, branch_id, phone, emil, nation,avatar)
+        values (#{id}, #{password}, #{name}, #{sex}, #{birthDate}, #{joinDate},#{workDate} ,
+                #{idCard}, #{status}, #{idStatus}, #{branchId}, #{phone}, #{emil},#{nation},#{avatar})
+    </insert>
+    <update id="updateById">
+        update `member` set  name=#{name},password=#{password},sex=#{sex},birth_date=#{birthDate},join_date=#{joinDate},work_date=#{workDate} ,id_card=#{idCard},branch_id=#{branchId},
+                             phone=#{phone},emil=#{emil},nation=#{nation},avatar=#{avatar}
+        where id=#{id}
+    </update>
+    <select id="selectByIdCard">
+        select *
+        from `member`
+        where id_card = #{idCard}
+    </select>
+    <update id="updateByIdCard">
+        update `member` set  password=#{password}
+        where id_card=#{idCard}
+    </update>
+
+    <select id="selectByExample" resultType="com.example.entity.Member">
+        SELECT * FROM member
+        <where>
+            <!-- 基本条件 -->
+            <if test="id != null">
+                AND id = #{id}
+            </if>
+            <if test="name != null and name != ''">
+                AND name = #{name}
+            </if>
+            <!-- 其他条件... -->
+
+            <!-- 处理 idStatus 条件 -->
+            <if test="idStatus != null and idStatus != ''">
+                <choose>
+                    <!-- 如果包含逗号，使用 IN 条件 -->
+                    <when test="idStatus.contains(',')">
+                        AND id_status IN
+                        <foreach item="item" collection="idStatus.split(',')" open="(" separator="," close=")">
+                            #{item}
+                        </foreach>
+                    </when>
+                    <!-- 否则使用单个值的条件 -->
+                    <otherwise>
+                        AND id_status = #{idStatus}
+                    </otherwise>
+                </choose>
+            </if>
+        </where>
+    </select>
+        <select id="selectByStatusIn" resultType="com.example.entity.Member">
+            SELECT * FROM member
+            WHERE id_status IN
+            <foreach collection="statusList" item="status" open="(" separator="," close=")">
+                #{status}
+            </foreach>
+        </select>
+
+
+</mapper>
